@@ -967,7 +967,11 @@ public class UsbService extends IUsbManager.Stub {
     @Override
     public long getCurrentFunctions() {
         getCurrentFunctions_enforcePermission();
-        Preconditions.checkState(mDeviceManager != null);
+        // no USB device port (Waydroid, emulators): report no functions instead of throwing, so callers that
+        // only read the state (TV Settings' developer options) keep working
+        if (mDeviceManager == null) {
+            return UsbManager.FUNCTION_NONE;
+        }
         return mDeviceManager.getCurrentFunctions();
     }
 
